@@ -1,0 +1,16 @@
+# ── Core ML ───────────────────────────────────────────────────────────────────
+shap>=0.44.0
+xgboost>=2.0.0
+scikit-learn>=1.4.0
+imbalanced-learn>=0.12.0        # optional: SMOTE alternative to scale_pos_weight
+
+# ── Data ──────────────────────────────────────────────────────────────────────
+numpy>=1.26.0
+pandas>=2.2.0
+
+# ── API ───────────────────────────────────────────────────────────────────────
+flask>=3.0.0
+gunicorn>=21.0.0                 # production WSGI server
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0             # optional: load .env for MODEL_PATH etc.

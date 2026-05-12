@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             id="fraudRulesDefinitions"
+             name="Fraud Detection Rules"
+             namespace="http://camunda.org/schema/1.0/dmn">
+
+    <decision id="fraudDecision" name="Fraud Risk Decision">
+
+        <decisionTable id="fraudDecisionTable"
+                       hitPolicy="FIRST">
+            <!--
+                hitPolicy="FIRST" → rules evaluated top-to-bottom,
+                first matching rule wins and evaluation stops.
+                This is appropriate because the risk bands are mutually exclusive.
+            -->
+
+            <!-- ── Input: riskScore ───────────────────────────────────────── -->
+            <input id="inputRiskScore" label="ML Risk Score">
+                <inputExpression id="inputExprRiskScore"
+                                 typeRef="double">
+                    <text>riskScore</text>
+                </inputExpression>
+            </input>
+
+            <!-- ── Output: decision ──────────────────────────────────────── -->
+            <output id="outputDecision"
+                    label="Fraud Decision"
+                    name="decision"
+                    typeRef="string"/>
+
+            <!-- ── Output: decisionReason ────────────────────────────────── -->
+            <output id="outputReason"
+                    label="Decision Reason"
+                    name="decisionReason"
+                    typeRef="string"/>
+
+            <!-- ── Output: dmnRiskBand ───────────────────────────────────── -->
+            <output id="outputRiskBand"
+                    label="Risk Band"
+                    name="riskBand"
+                    typeRef="string"/>
+
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <!--  Rule 1 — LOW RISK → APPROVE                               -->
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <rule id="rule_approve">
+                <description>
+                    Low fraud probability. Transaction is within normal expected
+                    parameters. Approve automatically without friction.
+                </description>
+                <inputEntry id="inputEntry_approve">
+                    <!-- FEEL expression: riskScore strictly less than 0.3 -->
+                    <text>&lt; 0.3</text>
+                </inputEntry>
+                <outputEntry id="outputEntry_approve_decision">
+                    <text>"APPROVE"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry_approve_reason">
+                    <text>"Risk score is below the low-risk threshold (0.3). Transaction approved automatically."</text>
+                </outputEntry>
+                <outputEntry id="outputEntry_approve_band">
+                    <text>"GREEN"</text>
+                </outputEntry>
+            </rule>
+
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <!--  Rule 2 — MEDIUM RISK → CHALLENGE (MFA / OTP)             -->
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <rule id="rule_challenge">
+                <description>
+                    Moderate fraud probability. Transaction is suspicious but not
+                    conclusive. Challenge the customer with MFA or OTP before
+                    allowing the transaction to proceed.
+                </description>
+                <inputEntry id="inputEntry_challenge">
+                    <!-- FEEL expression: riskScore in [0.3, 0.7] inclusive -->
+                    <text>[0.3..0.7]</text>
+                </inputEntry>
+                <outputEntry id="outputEntry_challenge_decision">
+                    <text>"CHALLENGE"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry_challenge_reason">
+                    <text>"Risk score is in the medium-risk range (0.3–0.7). Step-up authentication required."</text>
+                </outputEntry>
+                <outputEntry id="outputEntry_challenge_band">
+                    <text>"YELLOW"</text>
+                </outputEntry>
+            </rule>
+
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <!--  Rule 3 — HIGH RISK → REJECT                               -->
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <rule id="rule_reject">
+                <description>
+                    High fraud probability. Transaction exhibits strong fraud
+                    signals. Automatically block and flag for manual review.
+                </description>
+                <inputEntry id="inputEntry_reject">
+                    <!-- FEEL expression: riskScore strictly greater than 0.7 -->
+                    <text>&gt; 0.7</text>
+                </inputEntry>
+                <outputEntry id="outputEntry_reject_decision">
+                    <text>"REJECT"</text>
+                </outputEntry>
+                <outputEntry id="outputEntry_reject_reason">
+                    <text>"Risk score exceeds the high-risk threshold (0.7). Transaction automatically blocked."</text>
+                </outputEntry>
+                <outputEntry id="outputEntry_reject_band">
+                    <text>"RED"</text>
+                </outputEntry>
+            </rule>
+
+        </decisionTable>
+    </decision>
+
+</definitions>

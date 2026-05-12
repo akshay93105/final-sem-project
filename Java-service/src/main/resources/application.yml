@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+# ── ML Service Configuration ──────────────────────────────────────────────────
+ml:
+  service:
+    base-url: http://127.0.0.1:5000
+    timeout-ms: 200          # Fail-safe: if Python service exceeds 200ms → fallback
+    predict-path: /predict/explain
+
+# ── Fraud Decision Thresholds (mirrors DMN table for documentation) ───────────
+fraud:
+  thresholds:
+    approve:   0.3
+    challenge: 0.7
+    high-risk-amount: 10000.0   # Fail-safe: amounts above this → REJECT if ML down
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.bank.fraud: DEBUG
+    org.springframework.web.reactive: INFO
+
+# ── Actuator ──────────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: always
